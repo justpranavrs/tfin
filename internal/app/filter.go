@@ -54,7 +54,7 @@ func (t *TuiApp) showPrepareFilterModal(selected string) {
 
 	onSelect := func(index int) {
 		t.filter.SetText(prepareFilter(options[index], current, selected))
-		t.SetFocus(t.filter)
+		t.SetFlexFocus(t.filter)
 	}
 
 	t.showListModal("Prepare Filter", labels, onSelect)

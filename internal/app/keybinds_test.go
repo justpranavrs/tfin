@@ -14,7 +14,7 @@ func TestHandleInputCaptureIgnoresQuestionWhileFilterFocused(t *testing.T) {
 
 	tuiApp := newTestTuiApp(t)
 	tuiApp.root = tview.NewPages()
-	tuiApp.SetFocus(tuiApp.filter)
+	tuiApp.SetFlexFocus(tuiApp.filter)
 
 	question := tcell.NewEventKey(tcell.KeyRune, '?', tcell.ModNone)
 	if remaining := tuiApp.handleInputCapture(question); remaining != question {

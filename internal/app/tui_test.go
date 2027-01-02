@@ -30,6 +30,7 @@ func newTestTuiApp(t *testing.T) *TuiApp {
 	tuiApp.flex = tview.NewFlex().SetDirection(tview.FlexRow).
 		AddItem(tuiApp.filter, 3, 0, false).
 		AddItem(tuiApp.body, 0, 1, true)
+	tuiApp.flex.SetInputCapture(tuiApp.handleFlexInputCapture)
 
 	// The root shows modals on top of the main layout.
 	tuiApp.root = tview.NewPages().AddPage("main", tuiApp.flex, true, true)
@@ -53,7 +54,7 @@ func newTestTuiAppWithFollowers(t *testing.T, followers []sharkd.Follower) *TuiA
 	t.Helper()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	// One packet is enough to open the follower picker from the list.
 	tuiApp.packets = []dto.Packet{
@@ -79,9 +80,9 @@ func TestSetFocusChangesFocus(t *testing.T) {
 	}
 
 	for _, pane := range panes {
-		tuiApp.SetFocus(pane)
+		tuiApp.SetFlexFocus(pane)
 		if got := tuiApp.GetFocus(); got != pane {
-			t.Fatalf("SetFocus(%T) left focus on %T, want %T", pane, got, pane)
+			t.Fatalf("SetFlexFocus(%T) left focus on %T, want %T", pane, got, pane)
 		}
 	}
 }
@@ -90,17 +91,17 @@ func TestToggleFullscreen(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	z := tcell.NewEventKey(tcell.KeyRune, 'z', tcell.ModNone)
-	if remaining := tuiApp.handleInputCapture(z); remaining != nil {
-		t.Fatal("handleInputCapture(z) = event, want nil")
+	if remaining := tuiApp.handleFlexInputCapture(z); remaining != nil {
+		t.Fatal("handleFlexInputCapture(z) = event, want nil")
 	}
 	if !tuiApp.layout.Fullscreen {
 		t.Fatal("z did not enable fullscreen")
 	}
 
-	tuiApp.SetFocus(tuiApp.details)
+	tuiApp.SetFlexFocus(tuiApp.details)
 	if !tuiApp.layout.Fullscreen {
 		t.Fatal("changing focus disabled fullscreen")
 	}
@@ -108,8 +109,8 @@ func TestToggleFullscreen(t *testing.T) {
 		t.Fatalf("focus = %T, want details", got)
 	}
 
-	if remaining := tuiApp.handleInputCapture(z); remaining != nil {
-		t.Fatal("second handleInputCapture(z) = event, want nil")
+	if remaining := tuiApp.handleFlexInputCapture(z); remaining != nil {
+		t.Fatal("second handleFlexInputCapture(z) = event, want nil")
 	}
 	if tuiApp.layout.Fullscreen {
 		t.Fatal("second z did not disable fullscreen")

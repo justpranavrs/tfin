@@ -2,7 +2,6 @@ package app
 
 import (
 	"errors"
-	"os"
 	"path/filepath"
 	"testing"
 
@@ -13,25 +12,13 @@ import (
 	"github.com/justpranavrs/tfin/pkg/sharkd"
 )
 
-// writeFakeSharkd puts a script named sharkd first in PATH.
-func writeFakeSharkd(t *testing.T, script string) {
-	t.Helper()
-
-	dir := t.TempDir()
-	path := filepath.Join(dir, "sharkd")
-	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
-		t.Fatalf("write fake sharkd: %v", err)
-	}
-	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
-}
-
 // TestCommandModalExecutesFullscreenCommand verifies that Enter executes the
 // matching :fullscreen command from a unique prefix.
 func TestCommandModalExecutesFullscreenCommand(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 	tuiApp.showCommandModal()
 
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
@@ -58,7 +45,7 @@ func TestCommandModalExecutesKeybindsCommand(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 	tuiApp.showCommandModal()
 
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
@@ -83,7 +70,7 @@ func TestCommandModalUnknownCommandShowsError(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 	tuiApp.showCommandModal()
 
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
@@ -131,7 +118,7 @@ func TestCommandModalExecutesProfilesCommand(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			tuiApp := newTestTuiApp(t)
-			tuiApp.SetFocus(tuiApp.packetList)
+			tuiApp.SetFlexFocus(tuiApp.packetList)
 			tuiApp.showCommandModal()
 
 			modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
@@ -183,7 +170,7 @@ func TestFilesCommand(t *testing.T) {
 
 	tuiApp := newTestTuiApp(t)
 	tuiApp.history = &appHistory{files: fileHistory}
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	tuiApp.runCommand("files")
 	if !tuiApp.root.HasPage(listModalPage) {
@@ -204,7 +191,7 @@ func TestSetCommand(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", state)
 	t.Setenv("XDG_CACHE_HOME", state)
 
-	writeFakeSharkd(t, `
+	sharkd.WriteFakeSharkd(t, `
 		echo 'Hello in child.' >&2
 		read -r _
 		echo '{"jsonrpc":"2.0","id":1,"result":{"status":"OK"}}'
@@ -222,7 +209,7 @@ func TestSetCommand(t *testing.T) {
 
 	tuiApp := newTestTuiApp(t)
 	tuiApp.client = client
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	tuiApp.runCommand("set sslkeylog /tmp/keys.log")
 

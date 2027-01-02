@@ -13,6 +13,8 @@ import (
 	"github.com/rivo/tview"
 )
 
+const mainPage = "main"
+
 // TuiApp is the root of the application. It owns the application context, the
 // UI widgets, and the sharkd client.
 type TuiApp struct {
@@ -171,16 +173,17 @@ func (t *TuiApp) Run() error {
 	t.flex = t.flex.SetDirection(tview.FlexRow).
 		AddItem(t.filter, 3, 0, false).
 		AddItem(t.body, 0, 1, true)
+	t.flex.SetInputCapture(t.handleFlexInputCapture)
 
 	// Set the root layout as fullscreen and register global shortcuts.
-	t.root = tview.NewPages().AddPage("main", t.flex, true, true)
+	t.root = tview.NewPages().AddPage(mainPage, t.flex, true, true)
 	t.SetRoot(t.root, true)
 	t.SetInputCapture(t.handleInputCapture)
 
 	// Set the initial focus to the packet list.
 	// Call with application to set the initial focus for layout.
-	// Calling t.SetFocus returns a runtime error because layout would not have been built.
-	t.Application.SetFocus(t.layout.Main)
+	// Calling t.SetFlexFocus returns a runtime error because layout would not have been built.
+	t.SetFocus(t.layout.Main)
 
 	// Set the layout to the current layout
 	t.setLayout(t.layout)
@@ -200,8 +203,8 @@ func (t *TuiApp) Close() {
 	_ = backend.Close(t.client)
 }
 
-// SetFocus gives the focus to a new primitive.
-func (t *TuiApp) SetFocus(p tview.Primitive) *tview.Application {
+// SetFlexFocus gives the focus to a new primitive.
+func (t *TuiApp) SetFlexFocus(p tview.Primitive) *tview.Application {
 	focus := t.GetFocus()
 	if p == nil || p == focus {
 		return t.Application
@@ -218,5 +221,5 @@ func (t *TuiApp) SetFocus(p tview.Primitive) *tview.Application {
 	} else {
 		t.previousPane = focus
 	}
-	return t.Application.SetFocus(p)
+	return t.SetFocus(p)
 }

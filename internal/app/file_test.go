@@ -54,14 +54,14 @@ func TestHandleInputCaptureOpensRecentFilesModal(t *testing.T) {
 
 	tuiApp := newTestTuiApp(t)
 	tuiApp.history = &appHistory{files: fileHistory}
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	r := tcell.NewEventKey(tcell.KeyRune, 'R', tcell.ModNone)
-	if remaining := tuiApp.handleInputCapture(r); remaining != nil {
-		t.Fatal("handleInputCapture(R) = event, want nil")
+	if remaining := tuiApp.handleFlexInputCapture(r); remaining != nil {
+		t.Fatal("handleFlexInputCapture(R) = event, want nil")
 	}
 	if !tuiApp.root.HasPage(listModalPage) {
-		t.Fatal("handleInputCapture(R) did not open the recent files modal")
+		t.Fatal("handleFlexInputCapture(R) did not open the recent files modal")
 	}
 
 	modal, ok := tuiApp.root.GetPage(listModalPage).(*ui.ListModal)

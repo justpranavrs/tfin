@@ -113,8 +113,8 @@ func (t *TuiApp) setLayout(layout dto.Layout) {
 				AddItem(t.details, 0, layoutConfig.PacketDetailsProportion, false).
 				AddItem(t.packetBytes, 0, layoutConfig.PacketBytesProportion, false)
 		}
-		// Setting it with application avoids the initial check in t.SetFocus
-		t.Application.SetFocus(focus)
+		// Setting it with application avoids the initial check in t.SetFlexFocus
+		t.SetFocus(focus)
 
 	// Main top and bottom give the main pane one row, with the other two side
 	// by side in the other row.

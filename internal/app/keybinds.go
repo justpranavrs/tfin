@@ -29,12 +29,12 @@ func (t *TuiApp) currentPaneKeybinds() (string, []keybind) {
 			{
 				key:         "Tab",
 				description: "return to the previous pane",
-				action:      func() { t.SetFocus(t.previousPane) },
+				action:      func() { t.SetFlexFocus(t.previousPane) },
 			},
 			{
 				key:         "Shift+Tab",
 				description: "move focus to the previous pane",
-				action:      func() { t.SetFocus(t.previousPane) },
+				action:      func() { t.SetFlexFocus(t.previousPane) },
 			},
 		}
 	case t.packetList:
@@ -42,7 +42,7 @@ func (t *TuiApp) currentPaneKeybinds() (string, []keybind) {
 			{
 				key:         "Enter",
 				description: "focus the packet details pane",
-				action:      func() { t.SetFocus(t.details) },
+				action:      func() { t.SetFlexFocus(t.details) },
 			},
 			{
 				key:         "S",
@@ -152,7 +152,7 @@ func (t *TuiApp) showKeybindsModal() {
 	previousFocus := t.GetFocus()
 	onClose := func() {
 		t.root.RemovePage(keybindsPage)
-		t.Application.SetFocus(previousFocus)
+		t.SetFocus(previousFocus)
 	}
 
 	// Show the focused pane's shortcuts first, followed by global shortcuts.
@@ -203,10 +203,10 @@ func (t *TuiApp) showKeybindsModal() {
 			// moving focus back to the main layout.
 			if focusedList == paneList {
 				focusedList = globalList
-				t.Application.SetFocus(globalList)
+				t.SetFocus(globalList)
 			} else {
 				focusedList = paneList
-				t.Application.SetFocus(paneList)
+				t.SetFocus(paneList)
 			}
 			return nil
 		default:

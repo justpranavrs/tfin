@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"flag"
 	"io"
 )
@@ -123,6 +124,10 @@ func newFlagSet(options *Options) *flag.FlagSet {
 // Parse parses the command-line arguments without the program name and
 // returns the requested CLI options.
 func Parse(args []string) (Options, error) {
+	if len(args) == 0 {
+		return Options{}, errors.New("currently tfin has no support with zero arguments")
+	}
+
 	var options Options
 	flagSet := newFlagSet(&options)
 

@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"encoding/json/jsontext"
 	"io"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -40,26 +38,9 @@ func (bufferWriteCloser) Close() error {
 	return nil
 }
 
-// writeFakeSharkd puts a script named sharkd first in PATH.
-func writeFakeSharkd(t *testing.T, script string) {
-	t.Helper()
-
-	lines := strings.Split(strings.TrimSpace(script), "\n")
-	for i, line := range lines {
-		lines[i] = strings.TrimLeft(line, "\t")
-	}
-
-	dir := t.TempDir()
-	path := filepath.Join(dir, "sharkd")
-	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+strings.Join(lines, "\n")+"\n"), 0o755); err != nil {
-		t.Fatalf("write fake sharkd: %v", err)
-	}
-	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
-}
-
 // TestClose checks that Close sends bye and waits for sharkd to exit.
 func TestClose(t *testing.T) {
-	writeFakeSharkd(t, `
+	WriteFakeSharkd(t, `
 		echo 'Hello in child.' >&2
 		read -r _
 		echo '{"jsonrpc":"2.0","id":1,"result":{"status":"OK"}}'
@@ -90,7 +71,7 @@ func TestCloseKillsUnresponsiveSharkd(t *testing.T) {
 // TestNewSharkdClient checks that starting sharkd initializes the client even
 // when startup warnings are printed before the greeting.
 func TestNewSharkdClient(t *testing.T) {
-	writeFakeSharkd(t, `
+	WriteFakeSharkd(t, `
 		echo 'Running as user "root" and group "root". This could be dangerous.' >&2
 		echo 'Hello in child.' >&2
 		cat >/dev/null
@@ -114,7 +95,7 @@ func TestNewSharkdClient(t *testing.T) {
 
 // TestNewSharkdClientDrainsStderr checks that large stderr output does not block sharkd.
 func TestNewSharkdClientDrainsStderr(t *testing.T) {
-	writeFakeSharkd(t, `
+	WriteFakeSharkd(t, `
 		echo 'Hello in child.' >&2
 		i=0
 		while [ "$i" -lt 5000 ]; do
@@ -136,7 +117,7 @@ func TestNewSharkdClientDrainsStderr(t *testing.T) {
 
 // TestNewSharkdClientInvalidGreeting checks that a bad greeting returns an error.
 func TestNewSharkdClientInvalidGreeting(t *testing.T) {
-	writeFakeSharkd(t, `
+	WriteFakeSharkd(t, `
 		echo 'Unexpected greeting.' >&2
 	`)
 

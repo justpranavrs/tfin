@@ -14,14 +14,14 @@ func TestCommandModalClosesWhenCleared(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	colon := tcell.NewEventKey(tcell.KeyRune, ':', tcell.ModNone)
-	if remaining := tuiApp.handleInputCapture(colon); remaining != nil {
-		t.Fatal("handleInputCapture(:) = event, want nil")
+	if remaining := tuiApp.handleFlexInputCapture(colon); remaining != nil {
+		t.Fatal("handleFlexInputCapture(:) = event, want nil")
 	}
 	if !tuiApp.root.HasPage(commandModalPage) {
-		t.Fatal("handleInputCapture(:) did not open the command modal")
+		t.Fatal("handleFlexInputCapture(:) did not open the command modal")
 	}
 
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
@@ -49,11 +49,11 @@ func TestCommandModalClosesOnEscape(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 
 	colon := tcell.NewEventKey(tcell.KeyRune, ':', tcell.ModNone)
-	if remaining := tuiApp.handleInputCapture(colon); remaining != nil {
-		t.Fatal("handleInputCapture(:) = event, want nil")
+	if remaining := tuiApp.handleFlexInputCapture(colon); remaining != nil {
+		t.Fatal("handleFlexInputCapture(:) = event, want nil")
 	}
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)
 	if !ok {
@@ -62,7 +62,7 @@ func TestCommandModalClosesOnEscape(t *testing.T) {
 
 	// The root's Focus delegate focuses the new top page in the running app;
 	// simulate that here since the test root is not attached to the app.
-	tuiApp.Application.SetFocus(modal)
+	tuiApp.SetFocus(modal)
 
 	escape := tcell.NewEventKey(tcell.KeyEscape, 0, tcell.ModNone)
 	modal.InputHandler()(escape, func(tview.Primitive) {})
@@ -80,7 +80,7 @@ func TestCommandModalClosesOnBackspaceWhenEmpty(t *testing.T) {
 	t.Parallel()
 
 	tuiApp := newTestTuiApp(t)
-	tuiApp.SetFocus(tuiApp.packetList)
+	tuiApp.SetFlexFocus(tuiApp.packetList)
 	tuiApp.showCommandModal()
 
 	modal, ok := tuiApp.root.GetPage(commandModalPage).(*ui.CommandModal)

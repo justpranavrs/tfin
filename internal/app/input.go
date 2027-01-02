@@ -6,7 +6,7 @@ import "github.com/gdamore/tcell/v2"
 func (t *TuiApp) handleFilterInputCapture(event *tcell.EventKey) *tcell.EventKey {
 	switch event.Key() {
 	case tcell.KeyEnter:
-		t.SetFocus(t.previousPane)
+		t.SetFlexFocus(t.previousPane)
 		if err := t.ApplyDisplayFilter(t.filter.GetText()); err != nil {
 			t.showErrorModal(err)
 		}
@@ -16,7 +16,7 @@ func (t *TuiApp) handleFilterInputCapture(event *tcell.EventKey) *tcell.EventKey
 		}
 		t.resetFilterBackground()
 		t.filter.SetText(t.filter.DisplayFilter())
-		t.SetFocus(t.previousPane)
+		t.SetFlexFocus(t.previousPane)
 	// Return the Escape event back so that the default input handler handles it.
 	case tcell.KeyEscape:
 		t.filterCompletion.reset()
@@ -31,7 +31,7 @@ func (t *TuiApp) handleFilterInputCapture(event *tcell.EventKey) *tcell.EventKey
 func (t *TuiApp) handlePacketListInputCapture(event *tcell.EventKey) *tcell.EventKey {
 	switch event.Key() {
 	case tcell.KeyEnter:
-		t.SetFocus(t.details)
+		t.SetFlexFocus(t.details)
 		return nil
 	}
 
@@ -83,7 +83,7 @@ func (t *TuiApp) applyDetailFilter() {
 	if err := t.ApplyDisplayFilter(filter); err != nil {
 		t.showErrorModal(err)
 	}
-	t.SetFocus(t.packetList)
+	t.SetFlexFocus(t.packetList)
 }
 
 // prepareDetailFilter opens the prepare filter menu for the selected detail
@@ -128,9 +128,37 @@ func (t *TuiApp) hasModalPage() bool {
 	return t.root.HasPage(keybindsPage)
 }
 
-// handleInputCapture handles application-wide key presses.
-// All key events will be directed down hierarchy if not caught by the above parent primitives.
+// handleInputCapture handles application-wide key presses that remain active across all pages.
 func (t *TuiApp) handleInputCapture(event *tcell.EventKey) *tcell.EventKey {
+	// Let modals handle all keys while visible.
+	if t.hasModalPage() {
+		return event
+	}
+
+	// While the filter input is focused, let all keys through for typing.
+	if t.GetFocus() == t.filter {
+		return event
+	}
+
+	switch event.Rune() {
+	case 'q':
+		// q quits the application.
+		t.Stop()
+	case '?':
+		// ? opens the keybinds popup.
+		t.showKeybindsModal()
+	case 'P':
+		t.ListProfiles()
+	default:
+		return event
+	}
+
+	return nil
+}
+
+// handleFlexInputCapture handles application shortcuts while the main layout
+// is focused. Page-local shortcuts belong to the page itself instead.
+func (t *TuiApp) handleFlexInputCapture(event *tcell.EventKey) *tcell.EventKey {
 	// Let modals handle all keys while visible.
 	if t.hasModalPage() {
 		return event
@@ -151,32 +179,24 @@ func (t *TuiApp) handleInputCapture(event *tcell.EventKey) *tcell.EventKey {
 	}
 
 	switch event.Rune() {
-	case 'q':
-		// q quits the application.
-		t.Stop()
 	case '/':
 		// / focuses the filter input.
-		t.SetFocus(t.filter)
+		t.SetFlexFocus(t.filter)
 	case '1':
 		// 1 focuses the 'Packets List' pane.
-		t.SetFocus(t.packetList)
+		t.SetFlexFocus(t.packetList)
 	case '2':
 		// 2 focuses the 'Packets Details' pane.
-		t.SetFocus(t.details)
+		t.SetFlexFocus(t.details)
 	case '3':
 		// 3 focuses the 'Packets Bytes' pane.
-		t.SetFocus(t.packetBytes)
+		t.SetFlexFocus(t.packetBytes)
 	case 'z':
 		// z toggles fullscreen for the focused pane.
 		t.toggleFullscreen()
 	case 'L':
 		// L toggles between layouts based on the focused pane.
 		t.switchLayout()
-	case '?':
-		// ? opens the keybinds popup.
-		t.showKeybindsModal()
-	case 'P':
-		t.ListProfiles()
 	case 'R':
 		t.ListFiles()
 	case ':':
@@ -195,11 +215,11 @@ func (t *TuiApp) handleInputCapture(event *tcell.EventKey) *tcell.EventKey {
 func (t *TuiApp) focusNextPane() {
 	switch t.GetFocus() {
 	case t.packetList:
-		t.SetFocus(t.details)
+		t.SetFlexFocus(t.details)
 	case t.details:
-		t.SetFocus(t.packetBytes)
+		t.SetFlexFocus(t.packetBytes)
 	case t.packetBytes:
-		t.SetFocus(t.packetList)
+		t.SetFlexFocus(t.packetList)
 	}
 }
 
@@ -209,10 +229,10 @@ func (t *TuiApp) focusNextPane() {
 func (t *TuiApp) focusPreviousPane() {
 	switch t.GetFocus() {
 	case t.packetList:
-		t.SetFocus(t.packetBytes)
+		t.SetFlexFocus(t.packetBytes)
 	case t.details:
-		t.SetFocus(t.packetList)
+		t.SetFlexFocus(t.packetList)
 	case t.packetBytes:
-		t.SetFocus(t.details)
+		t.SetFlexFocus(t.details)
 	}
 }

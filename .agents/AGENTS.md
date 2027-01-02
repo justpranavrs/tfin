@@ -15,8 +15,8 @@ This project is a TUI version of wireshark, written in `Go`, which uses `sharkd`
 #### sharkd
 
 - `sharkd` uses JSON-RPC 2.0. The specification for it can be found at [https://www.jsonrpc.org/specification](https://www.jsonrpc.org/specification)
-- `sharkd` JSON-RPC request syntax can be found at [https://www.jsonrpc.org/specification](https://www.jsonrpc.org/specification)
-- The official manual for `sharkd` is [https://www.jsonrpc.org/specification](https://www.jsonrpc.org/specification)
+- `sharkd` JSON-RPC request syntax can be found at [https://wiki.wireshark.org/sharkd-JSON-RPC-Request-Syntax](https://wiki.wireshark.org/sharkd-JSON-RPC-Request-Syntax)
+- The official manual for `sharkd` is [https://www.wireshark.org/docs/man-pages/sharkd.html](https://www.wireshark.org/docs/man-pages/sharkd.html)
 - The general wiki for `sharkd` is at [https://wiki.wireshark.org/sharkd-JSON-RPC](https://wiki.wireshark.org/sharkd-JSON-RPC)
 - The github repository for wireshark is [https://gitlab.com/wireshark/wireshark](https://gitlab.com/wireshark/wireshark)
 

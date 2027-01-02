@@ -40,7 +40,7 @@ func (t *TuiApp) closeCommandModal() {
 	t.commandPreviousFocus = nil
 
 	if previousFocus != nil {
-		t.Application.SetFocus(previousFocus)
+		t.SetFocus(previousFocus)
 	}
 }
 
@@ -54,7 +54,7 @@ func (t *TuiApp) showListModal(title string, options []string, onSelect func(ind
 	previousFocus := t.GetFocus()
 	onClose := func() {
 		t.root.RemovePage(listModalPage)
-		t.Application.SetFocus(previousFocus)
+		t.SetFocus(previousFocus)
 	}
 
 	modal := ui.CreateListModal(title, options, onSelect, onClose)
@@ -70,7 +70,7 @@ func (t *TuiApp) showErrorModal(err error) {
 	previousFocus := t.GetFocus()
 	modal := ui.CreateErrorModal(err, func() {
 		t.root.RemovePage(errorPage)
-		t.Application.SetFocus(previousFocus)
+		t.SetFocus(previousFocus)
 	})
 
 	t.root.AddPage(errorPage, modal, true, true)

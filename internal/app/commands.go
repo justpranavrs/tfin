@@ -53,6 +53,9 @@ func (t *TuiApp) commands() []command {
 				t.showErrorModal(err)
 			}
 		}},
+		{name: "conversations", run: func([]string) {
+			t.showConversationsPage()
+		}},
 		{name: "set", run: func(args []string) {
 			if len(args) == 0 {
 				t.showErrorModal(fmt.Errorf("usage: set <option> <value>"))

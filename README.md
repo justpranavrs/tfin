@@ -108,6 +108,7 @@ Press `Esc`, or `Backspace` when the input is empty, to cancel.
 - `files` - switch between recent files
 - `files <file>` - load the named file
 - `clear` - clear the display filter and apply it
+- `conversations` - open the conversations page
 - `set sslkeylog <path>` - set the TLS key log file
 
 Commands use prefix matching, so you don't need to type the full name.
