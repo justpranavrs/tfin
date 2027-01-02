@@ -12,6 +12,10 @@ import (
 
 // TuiAppConfig is the root configuration of the TUI application.
 type TuiAppConfig struct {
+	// File is the capture file currently loaded in the TUI. It is runtime state
+	// and is not read from configuration files.
+	File string `toml:"-"`
+
 	ProfileConfig
 
 	// Profile is the current profile of the user. Profiles are used to store multiple different configurations

@@ -67,6 +67,7 @@ When the filter input is not focused:
 - `z` - toggle fullscreen for the focused pane
 - `L` - switch to the next layout
 - `P` - switch between recent profiles
+- `R` - switch between recent files
 - `?` - open the keybinds popup
 
 > `Tab` and `Shift+Tab` cycle through the packet panes only. Use `/` to reach the filter input.

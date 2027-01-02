@@ -18,6 +18,30 @@ func assertItems(t *testing.T, items []string, wantItems []string) {
 	}
 }
 
+// TestFileNames checks that each history file maps to its cache filename.
+func TestFileNames(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		file File
+		want string
+	}{
+		{file: Filters, want: "filters.tfin"},
+		{file: Profiles, want: "profiles.tfin"},
+		{file: Files, want: "files.tfin"},
+	}
+
+	for _, tt := range tests {
+		got, err := fileName(tt.file)
+		if err != nil {
+			t.Fatalf("fileName(%d) error = %v", tt.file, err)
+		}
+		if got != tt.want {
+			t.Fatalf("fileName(%d) = %q, want %q", tt.file, got, tt.want)
+		}
+	}
+}
+
 // TestHistoryOrder checks that the history appended to the history file
 // is in the correct order after reopening the History again.
 // It also checks whether the history is preserved on crash.

@@ -13,6 +13,7 @@ type File uint8
 const (
 	Filters File = iota
 	Profiles
+	Files
 )
 
 const extension = ".tfin"
@@ -34,6 +35,8 @@ func fileName(file File) (string, error) {
 		return "filters" + extension, nil
 	case Profiles:
 		return "profiles" + extension, nil
+	case Files:
+		return "files" + extension, nil
 	default:
 		return "", fmt.Errorf("invalid cache file: %d", file)
 	}

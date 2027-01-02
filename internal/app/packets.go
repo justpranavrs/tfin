@@ -22,8 +22,7 @@ func (t *TuiApp) RefreshWindow() {
 // either end of the current window. If resetOffset is true, offset is reset.
 // It is only applicable when index is -1.
 func (t *TuiApp) loadPackets(index int, resetOffset bool) {
-	filename := t.client.Filename()
-	if filename == "" {
+	if t.config.File == "" {
 		return
 	}
 

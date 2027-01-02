@@ -83,6 +83,23 @@ func TestLoadTuiApplicationConfig(t *testing.T) {
 	}
 }
 
+// TestLoadTuiApplicationConfigIgnoresFile checks that the runtime file field
+// cannot be set from a configuration file.
+func TestLoadTuiApplicationConfigIgnoresFile(t *testing.T) {
+	t.Parallel()
+
+	filename := filepath.Join(t.TempDir(), "config.toml")
+	writeConfigFile(t, filename, `file = "capture.pcap"`)
+
+	cfg, err := LoadTuiApplicationConfig(filename)
+	if err != nil {
+		t.Fatalf("LoadTuiApplicationConfig() error = %v", err)
+	}
+	if cfg.File != "" {
+		t.Fatalf("File = %q, want empty", cfg.File)
+	}
+}
+
 // TestLoadTuiApplicationConfigDefaultPath checks loading from the user config
 // directory and falling back to defaults when no file exists.
 func TestLoadTuiApplicationConfigDefaultPath(t *testing.T) {

@@ -54,6 +54,37 @@ func (cm *CommandModal) Input() *tview.InputField {
 	return cm.input
 }
 
+const (
+	listModalWidth     = 60
+	listModalTextWidth = listModalWidth - 6
+	frontEllipsis      = "…"
+)
+
+// truncateFront shortens text to fit width by replacing the beginning with an
+// ellipsis, preserving the end of the text such as a filename.
+func truncateFront(text string, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	if tview.TaggedStringWidth(text) <= width {
+		return text
+	}
+
+	available := width - tview.TaggedStringWidth(frontEllipsis)
+	if available <= 0 {
+		return frontEllipsis
+	}
+
+	runes := []rune(text)
+	for start := 1; start < len(runes); start++ {
+		suffix := string(runes[start:])
+		if tview.TaggedStringWidth(suffix) <= available {
+			return frontEllipsis + suffix
+		}
+	}
+	return frontEllipsis
+}
+
 // ListModal is a centered list of options displayed over the main layout.
 type ListModal struct {
 	*tview.Grid
@@ -67,7 +98,7 @@ func CreateListModal(title string, options []string, onSelect func(index int), o
 	list.SetTitle(title)
 	list.SetTitleAlign(tview.AlignLeft)
 	for _, option := range options {
-		list.AddItem(option, "", 0, nil)
+		list.AddItem(truncateFront(option, listModalTextWidth), "", 0, nil)
 	}
 	list.SetSelectedFunc(func(index int, _ string, _ string, _ rune) {
 		onClose()
@@ -76,7 +107,7 @@ func CreateListModal(title string, options []string, onSelect func(index int), o
 	list.SetDoneFunc(onClose)
 
 	grid := tview.NewGrid().
-		SetColumns(0, 40, 0).
+		SetColumns(0, listModalWidth, 0).
 		SetRows(0, len(options)+2, 0).
 		AddItem(list, 1, 1, 1, 1, 0, 0, true)
 

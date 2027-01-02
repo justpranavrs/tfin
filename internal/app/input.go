@@ -276,6 +276,8 @@ func (t *TuiApp) handleInputCapture(event *tcell.EventKey) *tcell.EventKey {
 		t.showKeybindsModal()
 	case 'P':
 		t.ListProfiles()
+	case 'R':
+		t.ListFiles()
 	case ':':
 		// : opens the command input modal.
 		t.showCommandModal()

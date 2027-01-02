@@ -133,6 +133,11 @@ func (t *TuiApp) globalKeybinds() []keybind {
 			description: "switch between recent profiles",
 			action:      t.ListProfiles,
 		},
+		{
+			key:         "R",
+			description: "switch between recent files",
+			action:      t.ListFiles,
+		},
 	}
 }
 

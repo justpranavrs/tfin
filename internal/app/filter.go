@@ -30,12 +30,12 @@ func prepareFilterOptions() []prepareFilterOption {
 }
 
 // ApplyDisplayFilter applies the display filter and then loads the packets.
-// It then adds to the filterHistory.
+// It then adds to the filter history.
 func (t *TuiApp) ApplyDisplayFilter(displayFilter string) error {
 	t.filter.SetDisplayFilter(displayFilter)
 	t.RefreshWindow()
-	if t.filterHistory != nil {
-		return t.filterHistory.Append(displayFilter)
+	if t.history != nil && t.history.filters != nil {
+		return t.history.filters.Append(displayFilter)
 	}
 	return nil
 }
