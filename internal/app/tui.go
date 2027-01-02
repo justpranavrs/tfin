@@ -3,7 +3,9 @@ package app
 import (
 	"context"
 	"fmt"
+	"os"
 
+	"github.com/justpranavrs/tfin/internal/backend"
 	"github.com/justpranavrs/tfin/internal/config"
 	"github.com/justpranavrs/tfin/internal/dto"
 	"github.com/justpranavrs/tfin/internal/ui"
@@ -69,38 +71,50 @@ type TuiApp struct {
 
 // NewTuiApplication creates the tview application, starts sharkd, loads the
 // capture file, and caches file metadata.
-func NewTuiApplication(ctx context.Context, filename, displayFilter, configFile string) (*TuiApp, error) {
+func NewTuiApplication(ctx context.Context, filename, displayFilter, configFile, sslKeylogFile string) (*TuiApp, error) {
 	appConfig, err := config.LoadTuiApplicationConfig(configFile)
 	if err != nil {
 		return nil, fmt.Errorf("load config: %w", err)
 	}
+	if sslKeylogFile != "" {
+		appConfig.SSLKeylogFile = sslKeylogFile
+	}
+	if appConfig.SSLKeylogFile == "" {
+		appConfig.SSLKeylogFile = os.Getenv("SSLKEYLOGFILE")
+	}
 
-	client, err := sharkd.NewSharkdClient(ctx)
+	client, err := backend.NewClient(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("create sharkd client: %w", err)
 	}
+	if appConfig.SSLKeylogFile != "" {
+		if err := backend.SetSSLKeylogFile(client, appConfig.SSLKeylogFile); err != nil {
+			_ = backend.Close(client)
+			return nil, err
+		}
+	}
 
 	if filename != "" {
-		if _, err := client.Load(filename); err != nil {
-			_ = client.Close()
+		if err := backend.Load(client, filename); err != nil {
+			_ = backend.Close(client)
 			return nil, fmt.Errorf("load file: %w", err)
 		}
 	}
 	appConfig.File = filename
-	status, err := client.Status()
+	status, err := backend.Status(client)
 	if err != nil {
-		_ = client.Close()
+		_ = backend.Close(client)
 		return nil, fmt.Errorf("get status: %w", err)
 	}
-	info, err := client.Info()
+	info, err := backend.Info(client)
 	if err != nil {
-		_ = client.Close()
+		_ = backend.Close(client)
 		return nil, fmt.Errorf("get info: %w", err)
 	}
 
 	history, err := newAppHistory(filename)
 	if err != nil {
-		_ = client.Close()
+		_ = backend.Close(client)
 		return nil, err
 	}
 
@@ -129,7 +143,7 @@ func NewTuiApplication(ctx context.Context, filename, displayFilter, configFile 
 
 	// Set the initial filter text provided by the CLI option.
 	if err := tuiApp.ApplyDisplayFilter(displayFilter); err != nil {
-		_ = client.Close()
+		_ = backend.Close(client)
 		history.close()
 		return nil, err
 	}
@@ -183,9 +197,7 @@ func (t *TuiApp) Close() {
 
 	t.history.close()
 
-	if t.client != nil {
-		_ = t.client.Close()
-	}
+	_ = backend.Close(t.client)
 }
 
 // SetFocus gives the focus to a new primitive.

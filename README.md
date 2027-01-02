@@ -45,6 +45,7 @@ Flags:
   -r, --read-file           read packets from a capture file
   -Y, --display-filter      packet displaY filter as in wireshark display filter syntax
   -c, --config-file         read configuration from a TOML file
+  --ssl-keylog-file         TLS key log file used to decrypt TLS traffic
   --print-default-config    print the default configuration and exit
   --print-config            print the configuration and exit
 ```
@@ -107,6 +108,7 @@ Press `Esc`, or `Backspace` when the input is empty, to cancel.
 - `files` - switch between recent files
 - `files <file>` - load the named file
 - `clear` - clear the display filter and apply it
+- `set sslkeylog <path>` - set the TLS key log file
 
 Commands use prefix matching, so you don't need to type the full name.
 Any unambiguous prefix works: `:q`, `:qu`, and `:quit` all run `quit`, while `:fu` runs `fullscreen`, `:fi` runs `files`, `:k` runs `keybinds`, and `:p <profile>` runs `profiles <profile>`.

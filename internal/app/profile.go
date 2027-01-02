@@ -31,6 +31,7 @@ func (t *TuiApp) SwitchProfile(profile string) error {
 		return fmt.Errorf("load config: %w", err)
 	}
 	cfg.File = t.config.File
+	cfg.SSLKeylogFile = t.config.SSLKeylogFile
 	t.config = cfg
 	t.reloadLayout()
 	if t.history != nil && t.history.profiles != nil {

@@ -39,10 +39,14 @@ func TestSwitchProfilePreservesFile(t *testing.T) {
 
 	tuiApp := newTestTuiApp(t)
 	tuiApp.config.File = "capture.pcap"
+	tuiApp.config.SSLKeylogFile = "keys.log"
 	if err := tuiApp.SwitchProfile("tcp"); err != nil {
 		t.Fatalf("SwitchProfile() error = %v", err)
 	}
 	if tuiApp.config.File != "capture.pcap" {
 		t.Fatalf("File = %q, want %q", tuiApp.config.File, "capture.pcap")
+	}
+	if tuiApp.config.SSLKeylogFile != "keys.log" {
+		t.Fatalf("SSLKeylogFile = %q, want %q", tuiApp.config.SSLKeylogFile, "keys.log")
 	}
 }

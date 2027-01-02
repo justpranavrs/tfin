@@ -43,6 +43,10 @@ Use `tfin --print-default-config` to print the built-in default configuration wi
 The complete default `config.toml` with explanations:
 
 ```toml
+# Path to the TLS key log file used to decrypt TLS traffic.
+# When empty, the SSLKEYLOGFILE environment variable is used.
+ssl_keylog_file = ""
+
 # Current profile of the user. Profiles are used to store multiple different configurations
 # and help switch between them based on the current scenario.
 # Configuration declared in the profile will override the configuration set in this file, excluding

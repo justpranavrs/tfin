@@ -12,6 +12,9 @@ import (
 
 // TuiAppConfig is the root configuration of the TUI application.
 type TuiAppConfig struct {
+	// SSLKeylogFile is the path to the TLS key log file used to decrypt TLS
+	// traffic. When empty, the SSLKEYLOGFILE environment variable is used.
+	SSLKeylogFile string `toml:"ssl_keylog_file"`
 	// File is the capture file currently loaded in the TUI. It is runtime state
 	// and is not read from configuration files.
 	File string `toml:"-"`

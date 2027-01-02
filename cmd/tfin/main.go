@@ -48,7 +48,7 @@ func main() {
 		return
 	}
 
-	tuiApp, err := app.NewTuiApplication(ctx, options.ReadFile, options.DisplayFilter, options.ConfigFile)
+	tuiApp, err := app.NewTuiApplication(ctx, options.ReadFile, options.DisplayFilter, options.ConfigFile, options.SSLKeylogFile)
 	if err != nil {
 		exit(err)
 	}

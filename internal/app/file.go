@@ -1,6 +1,10 @@
 package app
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/justpranavrs/tfin/internal/backend"
+)
 
 // ListFiles lists the recently used capture files in a list modal.
 func (t *TuiApp) ListFiles() {
@@ -22,7 +26,7 @@ func (t *TuiApp) ListFiles() {
 // LoadFile loads filename into sharkd, resets the display filter, reloads the
 // packets and records the file in the history.
 func (t *TuiApp) LoadFile(filename string) error {
-	if _, err := t.client.Load(filename); err != nil {
+	if err := backend.Load(t.client, filename); err != nil {
 		return fmt.Errorf("load file: %w", err)
 	}
 	t.config.File = filename

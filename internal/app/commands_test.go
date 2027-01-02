@@ -2,14 +2,28 @@ package app
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/justpranavrs/tfin/internal/backend"
 	"github.com/justpranavrs/tfin/internal/history"
 	"github.com/justpranavrs/tfin/internal/ui"
 	"github.com/justpranavrs/tfin/pkg/sharkd"
 )
+
+// writeFakeSharkd puts a script named sharkd first in PATH.
+func writeFakeSharkd(t *testing.T, script string) {
+	t.Helper()
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "sharkd")
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
+		t.Fatalf("write fake sharkd: %v", err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
 
 // TestCommandModalExecutesFullscreenCommand verifies that Enter executes the
 // matching :fullscreen command from a unique prefix.
@@ -180,6 +194,66 @@ func TestFilesCommand(t *testing.T) {
 	tuiApp.runCommand("files missing.pcap")
 	if !tuiApp.root.HasPage(errorPage) {
 		t.Fatal("files command with invalid file did not open the error modal")
+	}
+}
+
+// TestSetCommand checks that :set sslkeylog <path> updates the config and
+// sets the sharkd tls.keylog_file preference.
+func TestSetCommand(t *testing.T) {
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	t.Setenv("XDG_CACHE_HOME", state)
+
+	writeFakeSharkd(t, `
+		echo 'Hello in child.' >&2
+		read -r _
+		echo '{"jsonrpc":"2.0","id":1,"result":{"status":"OK"}}'
+		read -r _
+		echo '{"jsonrpc":"2.0","id":2,"result":{"status":"OK"}}'
+	`)
+
+	client, err := backend.NewClient(t.Context())
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+	t.Cleanup(func() {
+		_ = backend.Close(client)
+	})
+
+	tuiApp := newTestTuiApp(t)
+	tuiApp.client = client
+	tuiApp.SetFocus(tuiApp.packetList)
+
+	tuiApp.runCommand("set sslkeylog /tmp/keys.log")
+
+	if tuiApp.root.HasPage(errorPage) {
+		t.Fatal("set command opened the error modal")
+	}
+	if got, want := tuiApp.config.SSLKeylogFile, "/tmp/keys.log"; got != want {
+		t.Fatalf("SSLKeylogFile = %q, want %q", got, want)
+	}
+}
+
+// TestSetCommandErrors checks that invalid set commands show an error modal.
+func TestSetCommandErrors(t *testing.T) {
+	t.Parallel()
+
+	tests := []string{
+		"set",
+		"set sslkeylog",
+		"set unknown value",
+	}
+
+	for _, text := range tests {
+		t.Run(text, func(t *testing.T) {
+			t.Parallel()
+
+			tuiApp := newTestTuiApp(t)
+			tuiApp.runCommand(text)
+			if !tuiApp.root.HasPage(errorPage) {
+				t.Fatalf("%q did not open the error modal", text)
+			}
+		})
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/justpranavrs/tfin/internal/backend"
 	"github.com/justpranavrs/tfin/internal/ui"
 )
 
@@ -50,6 +51,26 @@ func (t *TuiApp) commands() []command {
 			err := t.ApplyDisplayFilter("")
 			if err != nil {
 				t.showErrorModal(err)
+			}
+		}},
+		{name: "set", run: func(args []string) {
+			if len(args) == 0 {
+				t.showErrorModal(fmt.Errorf("usage: set <option> <value>"))
+				return
+			}
+			switch args[0] {
+			case "sslkeylog":
+				if len(args) != 2 {
+					t.showErrorModal(fmt.Errorf("usage: set sslkeylog <path>"))
+					return
+				}
+				if err := backend.SetSSLKeylogFile(t.client, args[1]); err != nil {
+					t.showErrorModal(err)
+					return
+				}
+				t.config.SSLKeylogFile = args[1]
+			default:
+				t.showErrorModal(fmt.Errorf("unknown setting: %s", args[0]))
 			}
 		}},
 	}

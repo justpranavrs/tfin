@@ -17,6 +17,8 @@ func TestLoadTuiApplicationConfig(t *testing.T) {
 
 	filename := filepath.Join(t.TempDir(), "config.toml")
 	content := `
+		ssl_keylog_file = "/tmp/tls-keys.log"
+
 		[ui.layout]
 		arrangement = "columns"
 		main = "packet_details"
@@ -42,6 +44,9 @@ func TestLoadTuiApplicationConfig(t *testing.T) {
 		t.Fatalf("LoadTuiApplicationConfig() error = %v", err)
 	}
 
+	if cfg.SSLKeylogFile != "/tmp/tls-keys.log" {
+		t.Fatalf("SSLKeylogFile = %q, want /tmp/tls-keys.log", cfg.SSLKeylogFile)
+	}
 	if cfg.UI.Layout.Arrangement != dto.ArrangementColumns {
 		t.Fatalf("Arrangement = %q, want columns", cfg.UI.Layout.Arrangement)
 	}

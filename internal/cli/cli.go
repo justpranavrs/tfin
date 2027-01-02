@@ -25,6 +25,9 @@ type Options struct {
 	// ConfigFile is the path to the TOML configuration file provided with
 	// -c/--config-file.
 	ConfigFile string
+	// SSLKeylogFile is the path to the TLS key log file provided with
+	// --ssl-keylog-file.
+	SSLKeylogFile string
 	// PrintDefaultConfig prints the default TOML configuration when
 	// --print-default-config is provided.
 	PrintDefaultConfig bool
@@ -75,6 +78,11 @@ func flagDefinitions(options *Options) []flagDef {
 			names:        []string{"c", "config-file"},
 			description:  "read configuration from a TOML file",
 			stringTarget: &options.ConfigFile,
+		},
+		{
+			names:        []string{"ssl-keylog-file"},
+			description:  "TLS key log file used to decrypt TLS traffic",
+			stringTarget: &options.SSLKeylogFile,
 		},
 		{
 			names:       []string{"print-default-config"},
