@@ -1,18 +1,11 @@
 package app
 
-import (
-	"fmt"
-	"strings"
-
-	"github.com/gdamore/tcell/v2"
-	"github.com/justpranavrs/tfin/internal/ui"
-)
+import "github.com/gdamore/tcell/v2"
 
 // handleFilterInputCapture handles keys pressed while the filter is focused.
 func (t *TuiApp) handleFilterInputCapture(event *tcell.EventKey) *tcell.EventKey {
 	switch event.Key() {
 	case tcell.KeyEnter:
-		t.resetFilterBackground()
 		t.SetFocus(t.previousPane)
 		if err := t.ApplyDisplayFilter(t.filter.GetText()); err != nil {
 			t.showErrorModal(err)
@@ -32,98 +25,6 @@ func (t *TuiApp) handleFilterInputCapture(event *tcell.EventKey) *tcell.EventKey
 		return event
 	}
 	return nil
-}
-
-// handleCommandModalInputCapture handles keys pressed while the command modal is focused.
-// Pressing Enter closes the modal and executes the entered command; pressing
-// Backspace on empty text closes the modal like Escape.
-func (t *TuiApp) handleCommandModalInputCapture(event *tcell.EventKey) *tcell.EventKey {
-	if t.root == nil {
-		return event
-	}
-
-	modal, ok := t.root.GetPage(commandModalPage).(*ui.CommandModal)
-	if !ok {
-		return event
-	}
-
-	switch event.Key() {
-	case tcell.KeyEnter:
-		text := modal.Input().GetText()
-		t.closeCommandModal()
-
-		args := strings.Fields(text)
-		if len(args) == 0 {
-			t.showErrorModal(fmt.Errorf("invalid command: %s", text))
-			return nil
-		}
-		command, commandArgs := args[0], args[1:]
-
-		commands := []struct {
-			name string
-			run  func(args []string)
-		}{
-			{name: "quit", run: func([]string) { t.Stop() }},
-			{name: "fullscreen", run: func([]string) { t.toggleFullscreen() }},
-			{name: "keybinds", run: func([]string) { t.showKeybindsModal() }},
-			{name: "profiles", run: func(args []string) {
-				if len(args) == 0 {
-					t.ListProfiles()
-					return
-				}
-				if len(args) != 1 {
-					t.showErrorModal(fmt.Errorf("usage: profiles <profile>"))
-					return
-				}
-				if err := t.SwitchProfile(args[0]); err != nil {
-					t.showErrorModal(err)
-				}
-			}},
-		}
-
-		// Prefer an exact match so aliases that share a prefix remain reachable.
-		selected := -1
-		for i, cmd := range commands {
-			if cmd.name == command {
-				selected = i
-				break
-			}
-		}
-
-		if selected == -1 {
-			var matches []int
-			for i, cmd := range commands {
-				if strings.HasPrefix(cmd.name, command) {
-					matches = append(matches, i)
-				}
-			}
-
-			switch {
-			case len(matches) == 0:
-				t.showErrorModal(fmt.Errorf("unknown command: %s", command))
-				return nil
-			case len(matches) > 1:
-				names := make([]string, len(matches))
-				for i, index := range matches {
-					names[i] = commands[index].name
-				}
-				t.showErrorModal(fmt.Errorf("ambiguous command %q: matches %s", command, strings.Join(names, ", ")))
-				return nil
-			default:
-				selected = matches[0]
-			}
-		}
-
-		commands[selected].run(commandArgs)
-		return nil
-	case tcell.KeyBackspace, tcell.KeyBackspace2:
-		if modal.Input().GetText() == "" {
-			t.closeCommandModal()
-			return nil
-		}
-	}
-
-	return event
 }
 
 // handlePacketListInputCapture handles keys pressed while the packet list pane is focused.

@@ -33,6 +33,7 @@ func prepareFilterOptions() []prepareFilterOption {
 // It then adds to the filter history.
 func (t *TuiApp) ApplyDisplayFilter(displayFilter string) error {
 	t.filter.SetDisplayFilter(displayFilter)
+	t.resetFilterBackground()
 	t.RefreshWindow()
 	if t.history != nil && t.history.filters != nil {
 		return t.history.filters.Append(displayFilter)

@@ -104,9 +104,12 @@ Press `Esc`, or `Backspace` when the input is empty, to cancel.
 - `keybinds` - open the keybinds popup
 - `profiles` - switch between recent profiles
 - `profiles <profile>` - switch to the named profile
+- `files` - switch between recent files
+- `files <file>` - load the named file
+- `clear` - clear the display filter and apply it
 
 Commands use prefix matching, so you don't need to type the full name.
-Any unambiguous prefix works: `:q`, `:qu`, and `:quit` all run `quit`, while `:f` runs `fullscreen`, `:k` runs `keybinds`, and `:p <profile>` runs `profiles <profile>`.
+Any unambiguous prefix works: `:q`, `:qu`, and `:quit` all run `quit`, while `:fu` runs `fullscreen`, `:fi` runs `files`, `:k` runs `keybinds`, and `:p <profile>` runs `profiles <profile>`.
 
 ## License
 
